@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
 import { computeEcoScore } from '../utils/carbonMath';
 
@@ -11,22 +12,24 @@ export const AppProvider = ({ children }) => {
   const [challenges, setChallenges] = useState([]);
   const [badges, setBadges] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   const [toasts, setToasts] = useState([]);
 
   // Toast Notification Helpers
-  const showToast = (message, type = 'success') => {
+  const showToast = useCallback((message, type = 'success') => {
     const id = Date.now();
     setToasts(prev => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts(prev => prev.filter(t => t.id !== id));
     }, 4000);
-  };
+  }, []);
 
   // Fetch initial data for User 1 (default user Jane Doe) on load
-  const fetchAllData = async (userId) => {
+  const fetchAllData = useCallback(async (userId, showLoading = false) => {
     try {
-      setLoading(true);
+      if (showLoading) {
+        setLoading(true);
+      }
       const userData = await api.getUser(userId);
       const userActivities = await api.getActivities(userId);
       const userGoals = await api.getGoals(userId);
@@ -60,20 +63,20 @@ export const AppProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
 
   // Load user on mount
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchAllData("1");
-    // Check saved theme preference
+    // Apply saved theme preference
     const savedTheme = localStorage.getItem('theme') || 'light';
-    setTheme(savedTheme);
     if (savedTheme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
-  }, []);
+  }, [fetchAllData]);
 
   // Theme Toggler
   const toggleTheme = () => {
@@ -163,9 +166,9 @@ export const AppProvider = ({ children }) => {
           const saved = await api.addBadge(badge);
           updatedBadges.push(saved);
           showToast(`🏆 Badge Unlocked: ${badge.title}!`, 'success');
-        } catch (err) {
+        } catch {
           // Offline fallback
-          const tempBadge = { ...badge, id: String(Date.now()) };
+          const tempBadge = { ...badge, id: `temp-badge-${badge.badgeId}` };
           updatedBadges.push(tempBadge);
           showToast(`🏆 Badge Unlocked: ${badge.title}!`, 'success');
         }
@@ -187,9 +190,9 @@ export const AppProvider = ({ children }) => {
       let saved;
       try {
         saved = await api.addActivity(newActivity);
-      } catch (err) {
+      } catch {
         // Fallback for offline mode
-        saved = { ...newActivity, id: String(Date.now()) };
+        saved = { ...newActivity, id: `temp-act-${newActivity.category}-${activities.length + 1}` };
       }
 
       const updatedActivities = [saved, ...activities];
@@ -204,7 +207,7 @@ export const AppProvider = ({ children }) => {
       updateGoalsProgress(activityData.category, activityData.emissions);
 
       return true;
-    } catch (err) {
+    } catch {
       showToast("Failed to log activity", "error");
       return false;
     }
@@ -214,14 +217,14 @@ export const AppProvider = ({ children }) => {
     try {
       try {
         await api.deleteActivity(id);
-      } catch (err) {
+      } catch {
         console.warn("Deleted offline");
       }
       const updated = activities.filter(act => act.id !== id);
       setActivities(updated);
       showToast("Activity deleted");
       recalculateEcoScore(updated, goals, challenges, badges);
-    } catch (err) {
+    } catch {
       showToast("Error deleting activity", "error");
     }
   };
@@ -238,14 +241,14 @@ export const AppProvider = ({ children }) => {
       let saved;
       try {
         saved = await api.addGoal(newGoal);
-      } catch (err) {
-        saved = { ...newGoal, id: String(Date.now()) };
+      } catch {
+        saved = { ...newGoal, id: `temp-goal-${newGoal.category}-${goals.length + 1}` };
       }
       const updated = [...goals, saved];
       setGoals(updated);
       showToast("Goal created successfully!");
       recalculateEcoScore(activities, updated, challenges, badges);
-    } catch (err) {
+    } catch {
       showToast("Failed to add goal", "error");
     }
   };
@@ -258,7 +261,7 @@ export const AppProvider = ({ children }) => {
       const updatedGoal = { ...goalToToggle, completed: !goalToToggle.completed };
       try {
         await api.updateGoal(id, updatedGoal);
-      } catch (err) {
+      } catch {
         console.warn("Goal updated offline");
       }
 
@@ -266,7 +269,7 @@ export const AppProvider = ({ children }) => {
       setGoals(updatedGoals);
       showToast(updatedGoal.completed ? "Goal completed! Keep it up! 🎉" : "Goal marked incomplete");
       recalculateEcoScore(activities, updatedGoals, challenges, badges);
-    } catch (err) {
+    } catch {
       showToast("Failed to update goal", "error");
     }
   };
@@ -281,7 +284,7 @@ export const AppProvider = ({ children }) => {
         
         try {
           api.updateGoal(g.id, updatedG);
-        } catch (e) {
+        } catch {
           console.warn("Could not sync goal progress offline");
         }
         
@@ -316,7 +319,7 @@ export const AppProvider = ({ children }) => {
 
       try {
         await api.updateChallenge(challengeId, updatedChallenge);
-      } catch (err) {
+      } catch {
         console.warn("Challenge toggled offline");
       }
 
@@ -325,7 +328,7 @@ export const AppProvider = ({ children }) => {
       showToast(isJoined ? "Left the challenge" : "Successfully joined challenge! Let's hit the target! 🚀");
       
       recalculateEcoScore(activities, goals, updatedChallenges, badges);
-    } catch (err) {
+    } catch {
       showToast("Error joining challenge", "error");
     }
   };

@@ -9,16 +9,6 @@ const apiClient = axios.create({
   },
 });
 
-// Cache for simulated offline mode if JSON server is down
-const getLocalFallback = (key, defaultVal) => {
-  const cached = localStorage.getItem(`cache_${key}`);
-  return cached ? JSON.parse(cached) : defaultVal;
-};
-
-const setLocalFallback = (key, val) => {
-  localStorage.setItem(`cache_${key}`, JSON.stringify(val));
-};
-
 export const api = {
   // Authentication & Users
   getUsers: () => apiClient.get('/users').then(res => res.data),

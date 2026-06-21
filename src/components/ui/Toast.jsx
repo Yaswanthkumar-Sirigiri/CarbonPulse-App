@@ -1,5 +1,4 @@
-import React from 'react';
-import { CheckCircle, AlertCircle, AlertTriangle, X } from 'lucide-react';
+import { CheckCircle, AlertCircle, AlertTriangle } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export const ToastContainer = () => {

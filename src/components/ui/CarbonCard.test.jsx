@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
-import React from 'react';
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, afterEach } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
 import { CarbonCard } from './CarbonCard';
+
+afterEach(() => {
+  cleanup();
+});
 
 describe('CarbonCard UI Component', () => {
   it('renders title, value, and unit details correctly', () => {

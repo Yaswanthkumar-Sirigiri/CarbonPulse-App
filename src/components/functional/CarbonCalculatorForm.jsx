@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Car, Leaf, Flame, ShoppingBag, Trash2, Calendar, FileText } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { 
-  FACTORS, 
   calculateTransportEmissions,
   calculateFoodEmissions,
   calculateEnergyEmissions,
@@ -43,24 +42,19 @@ export const CarbonCalculatorForm = () => {
     wasteWeight: 5
   });
 
-  const [realtimeEmissions, setRealtimeEmissions] = useState(0);
-
   // Compute emissions dynamically on input change using modular utils
-  useEffect(() => {
-    let emissions = 0;
-    if (activeTab === 'transportation') {
-      emissions = calculateTransportEmissions(inputs.transportType, inputs.distance);
-    } else if (activeTab === 'food') {
-      emissions = calculateFoodEmissions(inputs.foodType, inputs.mealsCount);
-    } else if (activeTab === 'energy') {
-      emissions = calculateEnergyEmissions(inputs.energyType, inputs.energyValue);
-    } else if (activeTab === 'shopping') {
-      emissions = calculateShoppingEmissions(inputs.shoppingType, inputs.shoppingCount);
-    } else if (activeTab === 'waste') {
-      emissions = calculateWasteEmissions(inputs.wasteType, inputs.wasteWeight);
-    }
-    setRealtimeEmissions(emissions);
-  }, [activeTab, inputs]);
+  let realtimeEmissions = 0;
+  if (activeTab === 'transportation') {
+    realtimeEmissions = calculateTransportEmissions(inputs.transportType, inputs.distance);
+  } else if (activeTab === 'food') {
+    realtimeEmissions = calculateFoodEmissions(inputs.foodType, inputs.mealsCount);
+  } else if (activeTab === 'energy') {
+    realtimeEmissions = calculateEnergyEmissions(inputs.energyType, inputs.energyValue);
+  } else if (activeTab === 'shopping') {
+    realtimeEmissions = calculateShoppingEmissions(inputs.shoppingType, inputs.shoppingCount);
+  } else if (activeTab === 'waste') {
+    realtimeEmissions = calculateWasteEmissions(inputs.wasteType, inputs.wasteWeight);
+  }
 
   const handleInputChange = (name, value) => {
     setInputs(prev => ({ ...prev, [name]: value }));

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Leaf, Shield, Globe, Award, Sparkles, ArrowRight, Activity, Cpu } from 'lucide-react';
+import { Shield, Globe, Award, Sparkles, ArrowRight, Activity, Cpu } from 'lucide-react';
 
 export const Home = () => {
   const navigate = useNavigate();

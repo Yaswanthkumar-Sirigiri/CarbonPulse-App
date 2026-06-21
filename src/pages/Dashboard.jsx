@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, Legend
+  PieChart, Pie, Cell
 } from 'recharts';
 import { Leaf, Plus, Zap, ArrowRight, CheckCircle2, ChevronRight, Activity } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -19,36 +19,25 @@ const COLORS = {
 export const Dashboard = () => {
   const { activities, goals, user, logActivity, loading } = useApp();
   const navigate = useNavigate();
-  const [metrics, setMetrics] = useState({
-    total: 0,
-    transportation: 0,
-    food: 0,
-    energy: 0,
-    shopping: 0,
-    waste: 0
-  });
 
-  const [chartData, setChartData] = useState([]);
-  const [pieData, setPieData] = useState([]);
-
-  useEffect(() => {
-    if (!activities) return;
-
-    // 1. Calculate category sums
+  // Compute metrics, pieData, and chartData during render using useMemo
+  const { metrics, pieData, chartData } = useMemo(() => {
     const newMetrics = { total: 0, transportation: 0, food: 0, energy: 0, shopping: 0, waste: 0 };
-    activities.forEach(act => {
-      const emissions = Number(act.emissions) || 0;
-      if (newMetrics[act.category] !== undefined) {
-        newMetrics[act.category] += emissions;
-      }
-      newMetrics.total += emissions;
-    });
+    
+    if (activities) {
+      activities.forEach(act => {
+        const emissions = Number(act.emissions) || 0;
+        if (newMetrics[act.category] !== undefined) {
+          newMetrics[act.category] += emissions;
+        }
+        newMetrics.total += emissions;
+      });
+    }
 
     // Format metrics to decimals
     Object.keys(newMetrics).forEach(k => {
       newMetrics[k] = Number(newMetrics[k].toFixed(2));
     });
-    setMetrics(newMetrics);
 
     // 2. Format Pie Chart data
     const pieArray = [
@@ -58,7 +47,6 @@ export const Dashboard = () => {
       { name: 'Shopping', value: newMetrics.shopping, key: 'shopping' },
       { name: 'Waste', value: newMetrics.waste, key: 'waste' }
     ].filter(item => item.value > 0);
-    setPieData(pieArray);
 
     // 3. Format Area Chart data (aggregate emissions by unique dates)
     const dateMap = {};
@@ -70,26 +58,32 @@ export const Dashboard = () => {
       dateMap[dateStr] = 0;
     }
 
-    activities.forEach(act => {
-      if (dateMap[act.date] !== undefined) {
-        dateMap[act.date] += Number(act.emissions) || 0;
-      } else {
-        dateMap[act.date] = Number(act.emissions) || 0;
-      }
-    });
+    if (activities) {
+      activities.forEach(act => {
+        if (dateMap[act.date] !== undefined) {
+          dateMap[act.date] += Number(act.emissions) || 0;
+        } else {
+          dateMap[act.date] = Number(act.emissions) || 0;
+        }
+      });
+    }
 
     const sortedDates = Object.keys(dateMap).sort();
     const formattedChartData = sortedDates.map(date => {
       const parts = date.split('-');
-      const label = `${parts[2]}/${parts[1]}`; // DD/MM
+      const label = parts.length === 3 ? `${parts[2]}/${parts[1]}` : date; // DD/MM
       return {
         date,
         label,
         Emissions: Number(dateMap[date].toFixed(2))
       };
     });
-    setChartData(formattedChartData);
 
+    return {
+      metrics: newMetrics,
+      pieData: pieArray,
+      chartData: formattedChartData
+    };
   }, [activities]);
 
   const handleQuickLog = async (category, type, value, unit, emissions, notes) => {

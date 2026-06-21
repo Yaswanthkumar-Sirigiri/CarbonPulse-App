@@ -1,5 +1,4 @@
-import React from 'react';
-import { Sun, Moon, Leaf, User } from 'lucide-react';
+import { Sun, Moon, Leaf } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export const Header = () => {

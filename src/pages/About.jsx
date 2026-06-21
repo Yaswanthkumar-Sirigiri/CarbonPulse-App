@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { HelpCircle, ChevronDown, ChevronUp, Info, Leaf, BookOpen } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, ChevronUp, Info, Leaf, BookOpen } from 'lucide-react';
 
 const FAQS = [
   {

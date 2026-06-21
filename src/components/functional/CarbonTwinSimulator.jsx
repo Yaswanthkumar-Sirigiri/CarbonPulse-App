@@ -1,20 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ToggleLeft, Zap, Smile, Heart } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export const CarbonTwinSimulator = () => {
-  const { activities, user } = useApp();
+  const { user } = useApp();
   
   // Sliders state
   const [cycleDays, setCycleDays] = useState(0); // Days replacing driving with walk/cycle (average 10km per day)
   const [vegDays, setVegDays] = useState(0); // Days replacing meat meals with vegetarian (average 3 meals/day)
   const [acHours, setAcHours] = useState(0); // Hours reducing AC daily
   const [bagsAvoided, setBagsAvoided] = useState(0); // Plastic packaging items avoided weekly
-
-  // Results
-  const [savedWeekly, setSavedWeekly] = useState(0);
-  const [savedYearly, setSavedYearly] = useState(0);
-  const [simulatedScore, setSimulatedScore] = useState(0);
 
   // Carbon savings coefficients (kg CO2)
   const SAVINGS = {
@@ -24,27 +19,25 @@ export const CarbonTwinSimulator = () => {
     bags_per_item: 0.50 // 0.5 kg CO2 per single use packaging item
   };
 
-  useEffect(() => {
-    // 1. Calculate savings
-    const cycleSavings = cycleDays * SAVINGS.commute_per_day;
-    const dietSavings = vegDays * SAVINGS.diet_per_day;
-    const energySavings = acHours * 7 * SAVINGS.ac_per_hour; // weekly
-    const shoppingSavings = bagsAvoided * SAVINGS.bags_per_item;
+  // 1. Calculate savings
+  const cycleSavings = cycleDays * SAVINGS.commute_per_day;
+  const dietSavings = vegDays * SAVINGS.diet_per_day;
+  const energySavings = acHours * 7 * SAVINGS.ac_per_hour; // weekly
+  const shoppingSavings = bagsAvoided * SAVINGS.bags_per_item;
 
-    const totalWeekly = cycleSavings + dietSavings + energySavings + shoppingSavings;
-    const totalYearly = totalWeekly * 52;
+  const totalWeekly = cycleSavings + dietSavings + energySavings + shoppingSavings;
+  const totalYearly = totalWeekly * 52;
 
-    setSavedWeekly(Number(totalWeekly.toFixed(2)));
-    setSavedYearly(Number(totalYearly.toFixed(1)));
+  const savedWeekly = Number(totalWeekly.toFixed(2));
+  const savedYearly = Number(totalYearly.toFixed(1));
 
-    // 2. Calculate simulated eco score
-    if (user) {
-      // Award simulated points for green efforts: +2 points per kg CO2 saved weekly
-      const scoreBoost = Math.round(totalWeekly / 1.5);
-      const simulated = Math.min(100, user.ecoScore + scoreBoost);
-      setSimulatedScore(simulated);
-    }
-  }, [cycleDays, vegDays, acHours, bagsAvoided, user]);
+  // 2. Calculate simulated eco score
+  let simulatedScore = 0;
+  if (user) {
+    // Award simulated points for green efforts: +2 points per kg CO2 saved weekly
+    const scoreBoost = Math.round(totalWeekly / 1.5);
+    simulatedScore = Math.min(100, user.ecoScore + scoreBoost);
+  }
 
   return (
     <div className="glass-card rounded-2xl p-6 border border-gray-200/60 dark:border-gray-800/60 space-y-6">

@@ -1,5 +1,4 @@
-import React from 'react';
-import { Fingerprint, HelpCircle, ShieldAlert, Award } from 'lucide-react';
+import { Fingerprint, ShieldAlert, Award } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export const CarbonDnaProfile = () => {

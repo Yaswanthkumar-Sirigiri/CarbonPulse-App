@@ -1,17 +1,17 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Target, Plus, CheckCircle2, Circle } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export const GoalTracker = () => {
   const { goals, addGoal, toggleGoalCompleted } = useApp();
   const [showAddForm, setShowAddForm] = useState(false);
-  const [newGoal, setNewGoal] = useState({
+  const [newGoal, setNewGoal] = useState(() => ({
     title: '',
     category: 'transportation',
     target: 10,
     unit: 'kg CO2',
     deadline: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] // 7 days from now
-  });
+  }));
 
   const handleSubmit = (e) => {
     e.preventDefault();

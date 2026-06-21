@@ -1,4 +1,3 @@
-import React from 'react';
 import { CarbonCalculatorForm } from '../components/functional/CarbonCalculatorForm';
 import { HelpCircle } from 'lucide-react';
 

@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Bot, Send, User, FileText, CheckCircle2, ChevronRight, Zap, Lightbulb } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Bot, Send, User, FileText, Lightbulb } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { askEcoAdvisor } from '../services/aiAdvisor';
 import { api } from '../services/api';
@@ -22,22 +22,21 @@ export const EcoAdvisor = () => {
   const [chatLoading, setChatLoading] = useState(false);
   const chatEndRef = useRef(null);
 
-  // Load recommendations
-  const fetchRecommendations = async () => {
-    if (!user) return;
-    try {
-      const data = await api.getRecommendations(user.id);
-      setRecommendations(data);
-    } catch (err) {
-      console.warn("Could not load recommendations, using fallback");
-      setRecommendations([
-        { id: "1", title: "Adopt EV / Public Transit", description: "Switching your commute to an electric scooter or taking the Vijayawada City bus could reduce transport footprint by up to 80%.", category: "transportation", impact: "high", actioned: false },
-        { id: "2", title: "Reduce AC Usage in Vijayawada heat", description: "Set AC temperature to 24°C instead of 18°C. Every degree higher saves about 6% of electricity emissions.", category: "energy", impact: "medium", actioned: false }
-      ]);
-    }
-  };
-
+  // Load recommendations on mount / user change
   useEffect(() => {
+    const fetchRecommendations = async () => {
+      if (!user) return;
+      try {
+        const data = await api.getRecommendations(user.id);
+        setRecommendations(data);
+      } catch {
+        console.warn("Could not load recommendations, using fallback");
+        setRecommendations([
+          { id: "1", title: "Adopt EV / Public Transit", description: "Switching your commute to an electric scooter or taking the Vijayawada City bus could reduce transport footprint by up to 80%.", category: "transportation", impact: "high", actioned: false },
+          { id: "2", title: "Reduce AC Usage in Vijayawada heat", description: "Set AC temperature to 24°C instead of 18°C. Every degree higher saves about 6% of electricity emissions.", category: "energy", impact: "medium", actioned: false }
+        ]);
+      }
+    };
     fetchRecommendations();
   }, [user]);
 
@@ -73,7 +72,7 @@ export const EcoAdvisor = () => {
           timestamp: new Date()
         }
       ]);
-    } catch (err) {
+    } catch {
       setMessages(prev => [
         ...prev,
         {
@@ -96,13 +95,13 @@ export const EcoAdvisor = () => {
       const updatedRec = { ...rec, actioned: true };
       try {
         await api.updateRecommendation(recId, updatedRec);
-      } catch (err) {
+      } catch {
         console.warn("Could not sync actioned status online");
       }
 
       setRecommendations(prev => prev.map(r => r.id === recId ? updatedRec : r));
       showToast("💡 Recommendation actioned! You've taken another step toward carbon-neutrality.");
-    } catch (err) {
+    } catch {
       showToast("Error updating recommendation", "error");
     }
   };

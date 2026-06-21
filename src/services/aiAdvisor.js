@@ -46,8 +46,8 @@ const generateSimulatedResponse = (message, activities = []) => {
       }
     });
 
-    let topCategoryText = '';
-    let recommendation = '';
+    let topCategoryText;
+    let recommendation;
 
     if (topCategory === 'transportation') {
       topCategoryText = `your commuting choices (${stats.transportation.toFixed(1)} kg CO2)`;
@@ -82,7 +82,7 @@ Your total logged emissions stand at **${stats.total.toFixed(1)} kg CO2**.
   }
 
   // 2. Transport Queries
-  if (lowercaseMsg.includes('transport') || lowercaseMsg.includes('car') || lowercaseMsg.includes('drive') || lowercaseMsg.includes('travel') || lowercaseMsg.includes('bike')) {
+  if (lowercaseMsg.includes('transport') || /\bcar\b/.test(lowercaseMsg) || /\bcars\b/.test(lowercaseMsg) || lowercaseMsg.includes('drive') || lowercaseMsg.includes('travel') || lowercaseMsg.includes('bike') || lowercaseMsg.includes('commute')) {
     return `### 🚗 Transportation Insights
 In Vijayawada, transport emissions are a major contributor to urban smog.
 * A standard petrol car releases about **0.23 kg CO2 per km**.

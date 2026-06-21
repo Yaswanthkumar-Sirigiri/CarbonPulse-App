@@ -1,5 +1,4 @@
-import React from 'react';
-import { Trophy, Users, Globe, Flame, ShieldAlert, Award, Star } from 'lucide-react';
+import { Trophy, Users, Globe, Star } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 // Mock leaderboard users (representing top performers in the community)

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { CarbonDnaProfile } from '../components/functional/CarbonDnaProfile';
 import { CarbonTwinSimulator } from '../components/functional/CarbonTwinSimulator';
