@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '../services/api';
+import { computeEcoScore } from '../utils/carbonMath';
 
 const AppContext = createContext();
 
@@ -90,26 +91,10 @@ export const AppProvider = ({ children }) => {
   const recalculateEcoScore = async (currentActivities, currentGoals, currentChallenges, currentBadges) => {
     if (!user) return;
 
-    let baseScore = 100;
-    
-    // 1. Subtract for total emissions logged: -1 point per 2 kg of CO2
     const totalEmissions = currentActivities.reduce((acc, curr) => acc + (Number(curr.emissions) || 0), 0);
-    const penalty = Math.round(totalEmissions / 2);
-    baseScore -= penalty;
-
-    // 2. Add points for completed goals: +5 points per goal
     const completedGoals = currentGoals.filter(g => g.completed).length;
-    baseScore += (completedGoals * 5);
-
-    // 3. Add points for challenges joined: +3 points per challenge
     const joinedChallengesCount = currentChallenges.filter(ch => ch.joined && ch.joined.includes(user.id)).length;
-    baseScore += (joinedChallengesCount * 3);
-
-    // 4. Add points for badges earned: +5 points per badge
-    baseScore += (currentBadges.length * 5);
-
-    // Clamp score between 10 and 100
-    const finalScore = Math.max(10, Math.min(100, baseScore));
+    const finalScore = computeEcoScore(totalEmissions, completedGoals, joinedChallengesCount, currentBadges.length);
 
     if (finalScore !== user.ecoScore) {
       const updatedUser = { ...user, ecoScore: finalScore };

@@ -76,8 +76,9 @@ export const GoalTracker = () => {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase">Goal Label</label>
+              <label htmlFor="goal-title-input" className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase">Goal Label</label>
               <input
+                id="goal-title-input"
                 type="text"
                 placeholder="e.g. Limit car trips, Eat salad..."
                 required
@@ -88,8 +89,9 @@ export const GoalTracker = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase">Target Category</label>
+              <label htmlFor="goal-category-select" className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase">Target Category</label>
               <select
+                id="goal-category-select"
                 value={newGoal.category}
                 onChange={(e) => setNewGoal(prev => ({ ...prev, category: e.target.value }))}
                 className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-forest-500 text-gray-700 dark:text-gray-200"
@@ -103,8 +105,9 @@ export const GoalTracker = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase">Emissions Cap (kg CO2)</label>
+              <label htmlFor="goal-target-input" className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase">Emissions Cap (kg CO2)</label>
               <input
+                id="goal-target-input"
                 type="number"
                 min="1"
                 required
@@ -115,8 +118,9 @@ export const GoalTracker = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase">Target Deadline</label>
+              <label htmlFor="goal-deadline-input" className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase">Target Deadline</label>
               <input
+                id="goal-deadline-input"
                 type="date"
                 required
                 value={newGoal.deadline}

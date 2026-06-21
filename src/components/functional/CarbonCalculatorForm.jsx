@@ -1,40 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Car, Leaf, Flame, ShoppingBag, Trash2, Calendar, FileText } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-
-// Emission factors (kg CO2 per unit)
-const FACTORS = {
-  transportation: {
-    car_petrol: 0.23,
-    car_diesel: 0.20,
-    car_cng: 0.15,
-    car_electric: 0.05,
-    public_bus: 0.04,
-    electric_auto: 0.03,
-    cycle_walk: 0.0
-  },
-  food: {
-    meat_heavy: 2.10,
-    avg_meat: 1.50,
-    vegetarian: 0.65,
-    vegan: 0.35
-  },
-  energy: {
-    electricity: 0.47, // AP grid average
-    lpg: 1.50, // per kg
-    wood_biomass: 0.10
-  },
-  shopping: {
-    clothing: 5.75, // per item
-    electronics: 25.0, // per item
-    packaging: 0.50 // per item
-  },
-  waste: {
-    landfill: 0.90, // per kg
-    recycled: 0.15, // per kg
-    composted: 0.05 // per kg
-  }
-};
+import { 
+  FACTORS, 
+  calculateTransportEmissions,
+  calculateFoodEmissions,
+  calculateEnergyEmissions,
+  calculateShoppingEmissions,
+  calculateWasteEmissions
+} from '../../utils/carbonMath';
 
 const categories = [
   { id: 'transportation', label: 'Transportation', icon: Car, color: 'text-blue-500 bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300 border-blue-200' },
@@ -71,26 +45,21 @@ export const CarbonCalculatorForm = () => {
 
   const [realtimeEmissions, setRealtimeEmissions] = useState(0);
 
-  // Compute emissions dynamically on input change
+  // Compute emissions dynamically on input change using modular utils
   useEffect(() => {
     let emissions = 0;
     if (activeTab === 'transportation') {
-      const rate = FACTORS.transportation[inputs.transportType] || 0;
-      emissions = rate * (Number(inputs.distance) || 0);
+      emissions = calculateTransportEmissions(inputs.transportType, inputs.distance);
     } else if (activeTab === 'food') {
-      const rate = FACTORS.food[inputs.foodType] || 0;
-      emissions = rate * (Number(inputs.mealsCount) || 0);
+      emissions = calculateFoodEmissions(inputs.foodType, inputs.mealsCount);
     } else if (activeTab === 'energy') {
-      const rate = FACTORS.energy[inputs.energyType] || 0;
-      emissions = rate * (Number(inputs.energyValue) || 0);
+      emissions = calculateEnergyEmissions(inputs.energyType, inputs.energyValue);
     } else if (activeTab === 'shopping') {
-      const rate = FACTORS.shopping[inputs.shoppingType] || 0;
-      emissions = rate * (Number(inputs.shoppingCount) || 0);
+      emissions = calculateShoppingEmissions(inputs.shoppingType, inputs.shoppingCount);
     } else if (activeTab === 'waste') {
-      const rate = FACTORS.waste[inputs.wasteType] || 0;
-      emissions = rate * (Number(inputs.wasteWeight) || 0);
+      emissions = calculateWasteEmissions(inputs.wasteType, inputs.wasteWeight);
     }
-    setRealtimeEmissions(Number(emissions.toFixed(2)));
+    setRealtimeEmissions(emissions);
   }, [activeTab, inputs]);
 
   const handleInputChange = (name, value) => {
@@ -137,7 +106,6 @@ export const CarbonCalculatorForm = () => {
     });
 
     if (success) {
-      // Reset text fields
       setNotes('');
     }
   };
@@ -178,8 +146,9 @@ export const CarbonCalculatorForm = () => {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Mode of Travel</label>
+                  <label htmlFor="transport-type-select" className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Mode of Travel</label>
                   <select
+                    id="transport-type-select"
                     value={inputs.transportType}
                     onChange={(e) => handleInputChange('transportType', e.target.value)}
                     className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-forest-500 text-gray-700 dark:text-gray-200"
@@ -195,8 +164,9 @@ export const CarbonCalculatorForm = () => {
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Distance (in km)</label>
+                  <label htmlFor="distance-input" className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Distance (in km)</label>
                   <input
+                    id="distance-input"
                     type="number"
                     min="0.1"
                     step="any"
@@ -218,8 +188,9 @@ export const CarbonCalculatorForm = () => {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Diet Type</label>
+                  <label htmlFor="food-type-select" className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Diet Type</label>
                   <select
+                    id="food-type-select"
                     value={inputs.foodType}
                     onChange={(e) => handleInputChange('foodType', e.target.value)}
                     className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-forest-500 text-gray-700 dark:text-gray-200"
@@ -232,8 +203,9 @@ export const CarbonCalculatorForm = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Number of Meals</label>
+                  <label htmlFor="meals-count-input" className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Number of Meals</label>
                   <input
+                    id="meals-count-input"
                     type="number"
                     min="1"
                     value={inputs.mealsCount}
@@ -254,8 +226,9 @@ export const CarbonCalculatorForm = () => {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Utility Type</label>
+                  <label htmlFor="energy-type-select" className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Utility Type</label>
                   <select
+                    id="energy-type-select"
                     value={inputs.energyType}
                     onChange={(e) => handleInputChange('energyType', e.target.value)}
                     className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-forest-500 text-gray-700 dark:text-gray-200"
@@ -267,10 +240,11 @@ export const CarbonCalculatorForm = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">
+                  <label htmlFor="energy-value-input" className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">
                     Usage amount ({inputs.energyType === 'electricity' ? 'kWh' : 'kg'})
                   </label>
                   <input
+                    id="energy-value-input"
                     type="number"
                     min="0.1"
                     step="any"
@@ -292,8 +266,9 @@ export const CarbonCalculatorForm = () => {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Purchased Category</label>
+                  <label htmlFor="shopping-type-select" className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Purchased Category</label>
                   <select
+                    id="shopping-type-select"
                     value={inputs.shoppingType}
                     onChange={(e) => handleInputChange('shoppingType', e.target.value)}
                     className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-forest-500 text-gray-700 dark:text-gray-200"
@@ -305,8 +280,9 @@ export const CarbonCalculatorForm = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Quantity (count)</label>
+                  <label htmlFor="shopping-count-input" className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Quantity (count)</label>
                   <input
+                    id="shopping-count-input"
                     type="number"
                     min="1"
                     value={inputs.shoppingCount}
@@ -327,8 +303,9 @@ export const CarbonCalculatorForm = () => {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Disposal Stream</label>
+                  <label htmlFor="waste-type-select" className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Disposal Stream</label>
                   <select
+                    id="waste-type-select"
                     value={inputs.wasteType}
                     onChange={(e) => handleInputChange('wasteType', e.target.value)}
                     className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-forest-500 text-gray-700 dark:text-gray-200"
@@ -340,8 +317,9 @@ export const CarbonCalculatorForm = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Weight (in kg)</label>
+                  <label htmlFor="waste-weight-input" className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Weight (in kg)</label>
                   <input
+                    id="waste-weight-input"
                     type="number"
                     min="0.1"
                     step="any"
@@ -357,10 +335,11 @@ export const CarbonCalculatorForm = () => {
           {/* Date and Notes (Common Fields) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-gray-150 dark:border-gray-700">
             <div>
-              <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5 flex items-center gap-1">
+              <label htmlFor="activity-date-input" className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5 flex items-center gap-1">
                 <Calendar className="w-4 h-4" /> Activity Date
               </label>
               <input
+                id="activity-date-input"
                 type="date"
                 required
                 value={date}
@@ -370,10 +349,11 @@ export const CarbonCalculatorForm = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5 flex items-center gap-1">
+              <label htmlFor="activity-notes-input" className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5 flex items-center gap-1">
                 <FileText className="w-4 h-4" /> Add Remarks / Notes
               </label>
               <input
+                id="activity-notes-input"
                 type="text"
                 placeholder="e.g. Daily commute to office, weekly grocery trip..."
                 value={notes}
@@ -416,7 +396,7 @@ export const CarbonCalculatorForm = () => {
                 <span>Your Entry vs Daily Budget</span>
                 <span>{Math.round((realtimeEmissions / 5) * 100)}%</span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div className="w-full bg-gray-250 dark:bg-gray-700 rounded-full h-2">
                 <div
                   className={`h-2 rounded-full transition-all duration-300 ${
                     realtimeEmissions > 5 ? 'bg-rose-500' : realtimeEmissions > 2 ? 'bg-amber-500' : 'bg-emerald-500'
